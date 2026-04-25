@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usman Collection | Tech Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; font-family: 'Inter', sans-serif; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .neon-border:hover { border-color: #38bdf8; box-shadow: 0 0 15px rgba(56, 189, 248, 0.4); }
+        .cart-badge { top: -5px; right: -5px; font-size: 10px; }
+    </style>
+</head>
+<body class="pb-20">
+
+    <header class="p-6 flex justify-between items-center sticky top-0 z-50 glass-card">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tighter text-sky-400">USMAN<span class="text-white">COLLECTION</span></h1>
+            <p class="text-xs text-slate-400">High-Tech Solutions</p>
+        </div>
+        <div class="relative cursor-pointer" onclick="toggleCart()">
+            <i class="fa-solid fa-cart-shopping text-2xl"></i>
+            <span id="cart-count" class="absolute cart-badge bg-sky-500 text-white rounded-full px-1.5 py-0.5">0</span>
+        </div>
+    </header>
+
+    <main class="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="product-grid">
+        </main>
+
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-80 glass-card translate-x-full transition-transform duration-300 z-[60] p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold">Your Order</h2>
+            <button onclick="toggleCart()"><i class="fa-solid fa-x"></i></button>
+        </div>
+        <div id="cart-items" class="space-y-4 h-[60vh] overflow-y-auto mb-4">
+            </div>
+        <div class="border-t border-slate-700 pt-4">
+            <div class="flex justify-between font-bold text-lg mb-4">
+                <span>Total:</span>
+                <span id="total-price">Rs. 0</span>
+            </div>
+            <button onclick="checkoutWhatsApp()" class="w-full bg-green-600 hover:bg-green-500 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+                <i class="fa-brands fa-whatsapp text-xl"></i> Complete Order
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "Neural Link AI Mouse", price: 4500, img: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400" },
+            { id: 2, name: "Mechanical RGB Keyboard", price: 8500, img: "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=400" },
+            { id: 3, name: "Pro Graphic Tablet", price: 12000, img: "https://images.unsplash.com/photo-1585338107529-13afc5f02586?w=400" },
+            { id: 4, name: "Noise Cancelling Pods", price: 5500, img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400" }
+        ];
+
+        let cart = [];
+        const WHATSAPP_NUMBER = "923XXXXXXXXX"; // Replace with your number
+
+        function initStore() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = products.map(p => `
+                <div class="glass-card p-4 rounded-2xl neon-border transition">
+                    <img src="${p.img}" class="w-full h-48 object-cover rounded-xl mb-4" alt="${p.name}">
+                    <h3 class="font-bold text-lg">${p.name}</h3>
+                    <p class="text-sky-400 font-mono mb-4">Rs. ${p.price}</p>
+                    <button onclick="addToCart(${p.id})" class="w-full bg-sky-600 hover:bg-sky-500 py-2 rounded-lg font-medium transition">Add to Cart</button>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cart-items');
+            const totalDisplay = document.getElementById('total-price');
+            const countDisplay = document.getElementById('cart-count');
+            
+            countDisplay.innerText = cart.length;
+            let total = 0;
+
+            cartItems.innerHTML = cart.map((item, index) => {
+                total += item.price;
+                return `
+                    <div class="flex justify-between items-center bg-slate-800/50 p-3 rounded-lg">
+                        <span>${item.name}</span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-sky-400">Rs. ${item.price}</span>
+                            <button onclick="removeFromCart(${index})" class="text-red-400"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalDisplay.innerText = `Rs. ${total}`;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.classList.toggle('translate-x-full');
+        }
+
+        function checkoutWhatsApp() {
+            if (cart.length === 0) return alert("Your cart is empty!");
+            
+            let message = "*New Order from Usman Collection*%0A%0A";
+            let total = 0;
+            
+            cart.forEach((item, i) => {
+                message += `${i+1}. ${item.name} - Rs.${item.price}%0A`;
+                total += item.price;
+            });
+            
+            message += `%0A*Total Amount: Rs.${total}*%0A%0A_Please confirm my order and share Bank/JazzCash details._`;
+            
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
+        }
+
+        initStore();
+    </script>
+</body>
+</html>
